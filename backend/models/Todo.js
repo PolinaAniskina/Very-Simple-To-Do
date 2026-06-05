@@ -27,8 +27,8 @@ const todoSchema = new mongoose.Schema({
     },
     priority: {
         type: String,
-        enum: ['низкий', 'средний', 'высокий'],
-        default: 'средний'
+        enum: ['low', 'medium', 'high'],
+        default: 'medium'
     }
 });
 

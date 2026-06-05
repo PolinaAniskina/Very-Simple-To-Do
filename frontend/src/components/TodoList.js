@@ -3,169 +3,183 @@ import TodoItem from './TodoItem';
 import './TodoList.css';
 
 const TodoList = ({ todos, onToggle, onDelete, onUpdate }) => {
-    const [filter, setFilter] = useState('all'); // 'all', 'active', 'completed'
-    const [sortBy, setSortBy] = useState('date'); // 'date', 'priority', 'title'
+    const [filter, setFilter] = useState('all');
+    const [sortBy, setSortBy] = useState('date');
+    const [priorityFilter, setPriorityFilter] = useState('all');
+    const [searchTerm, setSearchTerm] = useState('');
 
-    // Функция фильтрации задач
-    const getFilteredTodos = () => {
-        switch(filter) {
-            case 'active':
-                return todos.filter(todo => !todo.completed);
-            case 'completed':
-                return todos.filter(todo => todo.completed);
-            default:
-                return todos;
+    // Функция для получения отфильтрованных и отсортированных задач
+    const getProcessedTodos = () => {
+        // Создаем копию массива
+        let result = [...todos];
+
+        // Поиск
+        if (searchTerm.trim()) {
+            const term = searchTerm.toLowerCase();
+            result = result.filter(todo => 
+                todo.title.toLowerCase().includes(term) ||
+                (todo.description && todo.description.toLowerCase().includes(term))
+            );
         }
-    };
 
-    // Функция сортировки задач
-    const getSortedTodos = (todosToSort) => {
-        const sorted = [...todosToSort];
-    
+        // Фильтр по статусу
+        if (filter === 'active') {
+            result = result.filter(todo => !todo.completed);
+        } else if (filter === 'completed') {
+            result = result.filter(todo => todo.completed);
+        }
+
+        // Фильтр по приоритету
+        if (priorityFilter !== 'all') {
+            result = result.filter(todo => todo.priority === priorityFilter);
+        }
+
+        // Сортировка должна быть последней
         switch(sortBy) {
             case 'date':
-                return sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                // Сначала новые (по дате создания)
+                result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                break;
+            case 'dateOld':
+                // Сначала старые
+                result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                break;
+            case 'dateDue':
+                // По дате выполнения (ближайшие первые)
+                result.sort((a, b) => {
+                    if (!a.dueDate && !b.dueDate) return 0;
+                    if (!a.dueDate) return 1;
+                    if (!b.dueDate) return -1;
+                    return new Date(a.dueDate) - new Date(b.dueDate);
+                });
+                break;
             case 'priority': {
+                // По приоритету (высокий -> средний -> низкий)
                 const priorityOrder = { high: 3, medium: 2, low: 1 };
-                return sorted.sort((a, b) => priorityOrder[b.priority] - priorityOrder[a.priority]);
+                result.sort((a, b) => priorityOrder[b.priority] - priorityOrder[a.priority]);
+                break;
             }
             case 'title':
-                return sorted.sort((a, b) => a.title.localeCompare(b.title));
+                // По алфавиту
+                result.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+                break;
             default:
-                return sorted;
+                break;
         }
+
+        return result;
     };
 
-    const filteredTodos = getFilteredTodos();
-    const sortedAndFilteredTodos = getSortedTodos(filteredTodos);
+    const processedTodos = getProcessedTodos();
 
-    // Подсчет статистики
     const stats = {
         total: todos.length,
         active: todos.filter(t => !t.completed).length,
         completed: todos.filter(t => t.completed).length
     };
 
+    const resetFilters = () => {
+        setFilter('all');
+        setPriorityFilter('all');
+        setSortBy('date');
+        setSearchTerm('');
+    };
+
     if (todos.length === 0) {
         return (
-        <div className="empty-state">
-            <p>Задач пока нет. Добавьте первую задачу!</p>
-        </div>
-        );
-    }
-
-    if (filteredTodos.length === 0 && filter !== 'all') {
-        return (
-        <div className="empty-state">
-            <p>Задачи с заданным фильтром не найдены!</p>
-            <button onClick={() => setFilter('all')} className="btn-reset-filter">
-                Показать все задачи
-            </button>
-        </div>
+            <div className="empty-state">
+                <p>Нет задач. Добавьте первую задачу!</p>
+            </div>
         );
     }
 
     return (
         <div className="todo-list">
-            {/* Панель фильтрации и сортировки */}
-            <div className="todo-controls">
-                <div className="filter-section">
-                    <h3>Фильтр по статусу задачи:</h3>
-                    <div className="filter-buttons">
-                        <button 
-                            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-                            onClick={() => setFilter('all')}
-                        >
-                            Все ({stats.total})
-                        </button>
-                        <button 
-                            className={`filter-btn ${filter === 'active' ? 'active' : ''}`}
-                            onClick={() => setFilter('active')}
-                        >
-                            Активные ({stats.active})
-                        </button>
-                        <button 
-                            className={`filter-btn ${filter === 'completed' ? 'active' : ''}`}
-                            onClick={() => setFilter('completed')}
-                        >
-                            Выполненные ({stats.completed})
-                        </button>
-                    </div>
+            {/* Панель фильтров */}
+            <div className="filters-bar">
+                <div className="filter-item search-item">
+                    <input
+                        type="text"
+                        placeholder="Поиск..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="search-input-compact"
+                    />
                 </div>
 
-                <div className="sort-section">
-                    <h3>Сортировка по:</h3>
-                    <div className="sort-buttons">
-                        <button 
-                            className={`sort-btn ${sortBy === 'date' ? 'active' : ''}`}
-                            onClick={() => setSortBy('date')}
-                        >
-                            Дате
-                        </button>
-                        <button 
-                            className={`sort-btn ${sortBy === 'priority' ? 'active' : ''}`}
-                            onClick={() => setSortBy('priority')}
-                        >
-                            Приоритету
-                        </button>
-                        <button 
-                            className={`sort-btn ${sortBy === 'title' ? 'active' : ''}`}
-                            onClick={() => setSortBy('title')}
-                        >
-                            Названию
-                        </button>
-                    </div>
-                </div>
-
-                {/* Кнопка сброса всех фильтров */}
-                {(filter !== 'all' || sortBy !== 'date') && (
-                    <button 
-                        className="btn-reset-all"
-                        onClick={() => {
-                            setFilter('all');
-                            setSortBy('date');
-                        }}
+                <div className="filter-item">
+                    <select 
+                        value={filter} 
+                        onChange={(e) => setFilter(e.target.value)}
+                        className="filter-select"
                     >
-                        Сбросить все фильтры
+                        <option value="all">Все ({stats.total})</option>
+                        <option value="active">Активные ({stats.active})</option>
+                        <option value="completed">Выполненные ({stats.completed})</option>
+                    </select>
+                </div>
+
+                <div className="filter-item">
+                    <select 
+                        value={priorityFilter} 
+                        onChange={(e) => setPriorityFilter(e.target.value)}
+                        className="filter-select"
+                    >
+                        <option value="all">Приоритет: Все</option>
+                        <option value="high">Высокий</option>
+                        <option value="medium">Средний</option>
+                        <option value="low">Низкий</option>
+                    </select>
+                </div>
+
+                <div className="filter-item">
+                    <select 
+                        value={sortBy} 
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="filter-select"
+                    >
+                        <option value="date">Сначала новые</option>
+                        <option value="dateOld">Сначала старые</option>
+                        <option value="dateDue">По сроку</option>
+                        <option value="priority">По приоритету</option>
+                        <option value="title">По названию</option>
+                    </select>
+                </div>
+
+                {(filter !== 'all' || priorityFilter !== 'all' || sortBy !== 'date' || searchTerm) && (
+                    <button onClick={resetFilters} className="reset-btn">
+                        Сбросить
                     </button>
                 )}
             </div>
 
-            {/* Отображение отфильтрованных и отсортированных задач */}
-            {filter === 'all' && (
-                <div className="todo-section">
-                    <h2>Все задачи ({sortedAndFilteredTodos.length})</h2>
-                    {sortedAndFilteredTodos.map(todo => (
-                        <TodoItem
-                            key={todo._id}
-                            todo={todo}
-                            onToggle={onToggle}
-                            onDelete={onDelete}
-                            onUpdate={onUpdate}
-                        />
-                    ))}
-                </div>
-            )}
+            {/* Информация о результатах */}
+            <div className="results-info">
+                Найдено {processedTodos.length} из {stats.total} задач
+                {sortBy !== 'date' && (
+                    <span className="sort-indicator">
+                        {' '} | Сортировка: {
+                            sortBy === 'date' ? 'новые первые' :
+                            sortBy === 'dateOld' ? 'старые первые' :
+                            sortBy === 'dateDue' ? 'по сроку' :
+                            sortBy === 'priority' ? 'по приоритету' :
+                            'по названию'
+                        }
+                    </span>
+                )}
+            </div>
 
-            {filter === 'active' && (
-                <div className="todo-section">
-                    <h2>Активные задачи ({sortedAndFilteredTodos.length})</h2>
-                    {sortedAndFilteredTodos.map(todo => (
-                        <TodoItem
-                            key={todo._id}
-                            todo={todo}
-                            onToggle={onToggle}
-                            onDelete={onDelete}
-                            onUpdate={onUpdate}
-                        />
-                    ))}
+            {/* Список задач */}
+            {processedTodos.length === 0 ? (
+                <div className="empty-state">
+                    <p>Нет задач, соответствующих фильтрам</p>
+                    <button onClick={resetFilters} className="btn-reset-filter">
+                        Очистить все фильтры
+                    </button>
                 </div>
-            )}
-
-            {filter === 'completed' && (
+            ) : (
                 <div className="todo-section">
-                    <h2>Выполненные задачи ({sortedAndFilteredTodos.length})</h2>
-                    {sortedAndFilteredTodos.map(todo => (
+                    {processedTodos.map(todo => (
                         <TodoItem
                             key={todo._id}
                             todo={todo}

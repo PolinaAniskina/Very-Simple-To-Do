@@ -1,83 +1,98 @@
-.todo-list {
-    padding: 20px;
-}
-
-.todo-section {
-    margin-bottom: 30px;
-}
-
-.todo-section h2 {
-    margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #e9ecef;
-    color: #495057;
-    font-size: 1.3em;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: #6c757d;
-}
-
-.empty-state p {
-    font-size: 1.2em;
-}
-
-.todo-controls {
-    background: #f8f9fa;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 30px;
-}
-
-.filter-section, .sort-section {
-    margin-bottom: 20px;
-}
-
-.filter-section h3, .sort-section h3 {
-    margin-bottom: 10px;
-    font-size: 0.9em;
-    color: #495057;
-}
-
-.filter-buttons, .sort-buttons {
+/* Компактная строка фильтров */
+.filters-bar {
     display: flex;
     gap: 10px;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin-bottom: 20px;
     flex-wrap: wrap;
+    align-items: center;
 }
 
-.filter-btn, .sort-btn {
-    padding: 8px 16px;
+.filter-item {
+    flex: 0 0 auto;
+}
+
+.filter-item.search-item {
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-input-compact {
+    width: 100%;
+    padding: 8px 12px;
     border: 2px solid #dee2e6;
-    background: white;
     border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.search-input-compact:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.filter-select {
+    padding: 8px 12px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
     cursor: pointer;
     transition: all 0.3s;
-    font-size: 14px;
 }
 
-.filter-btn:hover, .sort-btn:hover {
-    background: #e9ecef;
+.filter-select:hover {
+    border-color: #667eea;
 }
 
-.filter-btn.active, .sort-btn.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-color: transparent;
+.filter-select:focus {
+    outline: none;
+    border-color: #667eea;
 }
 
-.btn-reset-all, .btn-reset-filter {
-    margin-top: 15px;
+.reset-btn {
     padding: 8px 16px;
     background: #dc3545;
     color: white;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.3s;
+    font-size: 14px;
+    transition: all 0.3s;
+    white-space: nowrap;
 }
 
-.btn-reset-all:hover, .btn-reset-filter:hover {
+.reset-btn:hover {
     background: #c82333;
+    transform: translateY(-1px);
+}
+
+.results-header, .results-info {
+    padding: 10px 20px;
+    background: #e9ecef;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #495057;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .filters-bar {
+        flex-direction: column;
+    }
+
+    .filter-item {
+        width: 100%;
+    }
+
+    .filter-item.search-item {
+        min-width: auto;
+    }
+
+    .reset-btn {
+        width: 100%;
+    }
 }

@@ -14,10 +14,19 @@ const TodoItem = ({ todo, onToggle, onDelete, onUpdate }) => {
 
     const getPriorityClass = () => {
         switch(todo.priority) {
-            case 'высокий': return 'Высокий приоритет';
-            case 'средний': return 'Средний приоритет';
-            case 'низкий': return 'Низкий приоритет';
+            case 'high': return 'priority-high';
+            case 'medium': return 'priority-medium';
+            case 'low': return 'priority-low';
             default: return '';
+        }
+    };
+
+    const getPriorityText = () => {
+        switch(todo.priority) {
+            case 'high': return 'Высокий приоритет';
+            case 'medium': return 'Средний приоритет';
+            case 'low': return 'Низкий приоритет';
+            default: return todo.priority;
         }
     };
 
@@ -52,7 +61,7 @@ const TodoItem = ({ todo, onToggle, onDelete, onUpdate }) => {
                         {todo.description && <p>{todo.description}</p>}
                         <div className="todo-meta">
                             <span className="due-date">📅 {formatDate(todo.dueDate)}</span>
-                            <span className="priority">🏷️ {todo.priority}</span>
+                            <span className="priority">🏷️ {getPriorityText()} </span>
                             <span className="created">➕ {new Date(todo.createdAt).toLocaleDateString()}</span>
                         </div>
                     </>

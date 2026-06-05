@@ -6,7 +6,7 @@ const TodoForm = ({ onAdd }) => {
         title: '',
         description: '',
         dueDate: '',
-        priority: 'средний'
+        priority: 'medium'
     });
 
     const handleChange = (e) => {
@@ -24,7 +24,7 @@ const TodoForm = ({ onAdd }) => {
                 title: '',
                 description: '',
                 dueDate: '',
-                priority: 'средний'
+                priority: 'medium'
             });
         }
     };
@@ -61,9 +61,9 @@ const TodoForm = ({ onAdd }) => {
                 </div>
                 <div className="form-group">
                     <select name="priority" value={formData.priority} onChange={handleChange}>
-                        <option value="низкий">Низкий приоритет</option>
-                        <option value="средний">Средний приоритет</option>
-                        <option value="высокий">Высокий приоритет</option>
+                        <option value="low">Низкий приоритет</option>
+                        <option value="medium">Средний приоритет</option>
+                        <option value="high">Высокий приоритет</option>
                     </select>
                 </div>
                 <button type="submit" className="btn-add">Добавить задачу</button>
