@@ -14,7 +14,6 @@
     width: 100%;
     padding: 12px;
     border: 2px solid #dee2e6;
-    border-radius: 8px;
     font-size: 16px;
     transition: border-color 0.3s;
 }
@@ -42,7 +41,6 @@
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     border: none;
-    border-radius: 8px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;

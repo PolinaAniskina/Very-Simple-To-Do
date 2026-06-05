@@ -4,7 +4,6 @@
     gap: 10px;
     padding: 15px 20px;
     background: #f8f9fa;
-    border-radius: 12px;
     margin-bottom: 20px;
     flex-wrap: wrap;
     align-items: center;
@@ -23,7 +22,6 @@
     width: 100%;
     padding: 8px 12px;
     border: 2px solid #dee2e6;
-    border-radius: 8px;
     font-size: 14px;
     transition: all 0.3s;
 }
@@ -36,7 +34,6 @@
 .filter-select {
     padding: 8px 12px;
     border: 2px solid #dee2e6;
-    border-radius: 8px;
     font-size: 14px;
     background: white;
     cursor: pointer;
@@ -52,12 +49,11 @@
     border-color: #667eea;
 }
 
-.reset-btn {
+.reset-btn, .btn-reset-filter {
     padding: 8px 16px;
     background: #dc3545;
     color: white;
     border: none;
-    border-radius: 8px;
     cursor: pointer;
     font-size: 14px;
     transition: all 0.3s;
@@ -69,30 +65,10 @@
     transform: translateY(-1px);
 }
 
-.results-header, .results-info {
+.results-header, .results-info, .empty-state {
     padding: 10px 20px;
     background: #e9ecef;
-    border-radius: 8px;
     margin-bottom: 20px;
     font-size: 14px;
     color: #495057;
-}
-
-/* Адаптивность для мобильных устройств */
-@media (max-width: 768px) {
-    .filters-bar {
-        flex-direction: column;
-    }
-
-    .filter-item {
-        width: 100%;
-    }
-
-    .filter-item.search-item {
-        min-width: auto;
-    }
-
-    .reset-btn {
-        width: 100%;
-    }
 }
